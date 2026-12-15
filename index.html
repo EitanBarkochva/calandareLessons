@@ -134,12 +134,13 @@ header,main{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(
 .chips::-webkit-scrollbar{display:none}
 .chips button{font:inherit;font-size:14px;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 14px;cursor:pointer;min-height:38px}
 .chips button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.stbl td.g{font-weight:700}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi .v{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 .kpi .k{font-size:13px;color:var(--muted)}
 .kpi .s{font-size:12px;color:var(--muted)}
-@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:23px}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:23px}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 .stack{display:flex;gap:2px;height:14px;margin:8px 0 6px}
 .stack i{display:block;height:100%;min-width:3px}
 .stack i:first-child{border-start-start-radius:4px;border-end-start-radius:4px}
@@ -490,8 +491,10 @@ function attStats(k){
   const c = S.courses[k] || {}, students = c.students || [], meetings = c.meetings || {};
   const total = COURSES[k].units.reduce((a, u) => a + u.topics.length, 0);
   const counted = Object.values(meetings).filter(m => (m.sentAt || m.done) && m.att && Object.keys(m.att).length);
+  const tests = Object.values(meetings).filter(m => m.test && m.test.scores && Object.keys(m.test.scores).length);
   const rows = students.map(s => {
-    const r = {id:s.id, name:s.name, k, p:0, l:0, a:0, task:0, n:0};
+    const r = {id:s.id, name:s.name, k, p:0, l:0, a:0, task:0, n:0, gs:0, gn:0};
+    tests.forEach(m => { const v = m.test.scores[s.id]; if(v !== '' && v != null && !isNaN(v)){ r.gs += Number(v); r.gn++; } });
     counted.forEach(m => {
       const x = m.att[s.id];
       if(!x && m.sentAt) return;
@@ -502,8 +505,10 @@ function attStats(k){
     return r;
   });
   const sum = f => rows.reduce((a, r) => a + r[f], 0);
-  return {k, rows, meetings:counted.length, total, p:sum('p'), l:sum('l'), a:sum('a'), task:sum('task'), n:sum('n')};
+  return {k, rows, meetings:counted.length, total, p:sum('p'), l:sum('l'), a:sum('a'), task:sum('task'), n:sum('n'), gs:sum('gs'), gn:sum('gn'), tests:tests.length};
 }
+const gAvg = r => r.gn ? r.gs / r.gn : null;
+const gStr = v => v === null ? '—' : (Math.round(v * 10) / 10).toString();
 const attPct = r => r.n ? Math.round((r.p + r.l) / r.n * 100) : null;
 const pctStr = v => v === null ? '—' : v + '%';
 const level = v => v === null ? '' : v < 80 ? 'bad' : v < 90 ? 'warn' : 'ok';
@@ -514,22 +519,24 @@ function viewDash(){
   const keys = Object.keys(COURSES);
   if(dashCourse !== 'all' && !COURSES[dashCourse]) dashCourse = 'all';
   const all = keys.map(attStats), sel = dashCourse === 'all' ? all : all.filter(s => s.k === dashCourse);
-  const T = {p:0, l:0, a:0, task:0, n:0, meetings:0};
+  const T = {p:0, l:0, a:0, task:0, n:0, meetings:0, gs:0, gn:0, tests:0};
   sel.forEach(s => { for(const f in T) T[f] += s[f]; });
   const tot = attPct(T);
   let h = `<div class="chips" role="tablist">
     <button class="${dashCourse==='all'?'on':''}" onclick="setDash('all')">כל המקצועות</button>
     ${keys.map(k => `<button class="${dashCourse===k?'on':''}" onclick="setDash('${k}')">${esc(COURSES[k].name)}</button>`).join('')}
   </div>`;
-  if(!T.n){
-    return h + `<div class="card empty">עדיין לא נרשמה נוכחות${dashCourse==='all' ? '' : ' במקצוע הזה'}.<br><br>
-      <span class="muted">הנוכחות נספרת ממפגשים שסומנו "המפגש התקיים" או שהנוכחות שלהם נשלחה.</span></div>`;
+  if(!T.n && !T.gn){
+    return h + `<div class="card empty">עדיין לא נרשמו נוכחות או ציונים${dashCourse==='all' ? '' : ' במקצוע הזה'}.<br><br>
+      <span class="muted">הנוכחות נספרת ממפגשים שסומנו "המפגש התקיים" או שהנוכחות שלהם נשלחה. הציונים נלקחים מלשונית "בחינה" במפגשים.</span></div>`;
   }
+  const share = x => T.n ? Math.round(x / T.n * 100) + '% מהרישומים' : '';
   h += `<div class="kpis">
     <div class="kpi"><div class="k">נוכחות</div><div class="v">${pctStr(tot)}</div><div class="s">${T.meetings} מפגשים</div></div>
-    <div class="kpi"><div class="k">איחורים</div><div class="v">${T.l}</div><div class="s">${Math.round(T.l / T.n * 100)}% מהרישומים</div></div>
-    <div class="kpi"><div class="k">היעדרויות</div><div class="v">${T.a}</div><div class="s">${Math.round(T.a / T.n * 100)}% מהרישומים</div></div>
-    <div class="kpi"><div class="k">ביצוע מטלות</div><div class="v">${pctStr(Math.round(T.task / T.n * 100))}</div><div class="s">${T.task} מתוך ${T.n}</div></div>
+    <div class="kpi"><div class="k">איחורים</div><div class="v">${T.l}</div><div class="s">${share(T.l)}</div></div>
+    <div class="kpi"><div class="k">היעדרויות</div><div class="v">${T.a}</div><div class="s">${share(T.a)}</div></div>
+    <div class="kpi"><div class="k">ביצוע מטלות</div><div class="v">${T.n ? pctStr(Math.round(T.task / T.n * 100)) : '—'}</div><div class="s">${T.n ? T.task + ' מתוך ' + T.n : ''}</div></div>
+    <div class="kpi"><div class="k">ממוצע ציונים</div><div class="v">${gStr(gAvg(T))}</div><div class="s">${T.tests ? T.tests + ' בחינות · ' + T.gn + ' ציונים' : 'עדיין אין ציונים'}</div></div>
   </div>`;
   h += `<div class="card"><b>${dashCourse === 'all' ? 'לפי מקצוע' : 'פילוח נוכחות'}</b>`;
   sel.forEach(s => {
@@ -538,8 +545,8 @@ function viewDash(){
     if(s.n){
       const seg = (f, col) => s[f] ? `<i style="flex:${s[f]};background:${col}" title="${ATT[f]}: ${s[f]} (${Math.round(s[f]/s.n*100)}%)"></i>` : '';
       h += `<div class="stack" role="img" aria-label="נוכח ${s.p}, איחר ${s.l}, נעדר ${s.a}">${seg('p','var(--ok)')}${seg('l','var(--warn)')}${seg('a','var(--bad)')}</div>
-        <div class="legend"><span style="--dot:var(--ok)">נוכח ${s.p}</span><span style="--dot:var(--warn)">איחר ${s.l}</span><span style="--dot:var(--bad)">נעדר ${s.a}</span><span>· ${s.meetings} מתוך ${s.total} מפגשים · ${s.rows.length} תלמידים</span></div>`;
-    } else h += `<div class="muted">עדיין לא נרשמה נוכחות · ${s.rows.length} תלמידים</div>`;
+        <div class="legend"><span style="--dot:var(--ok)">נוכח ${s.p}</span><span style="--dot:var(--warn)">איחר ${s.l}</span><span style="--dot:var(--bad)">נעדר ${s.a}</span><span>· ${s.meetings} מתוך ${s.total} מפגשים · ${s.rows.length} תלמידים${gradeTxt(s)}</span></div>`;
+    } else h += `<div class="muted">עדיין לא נרשמה נוכחות · ${s.rows.length} תלמידים${gradeTxt(s)}</div>`;
     h += `</div>`;
   });
   h += `</div>`;
@@ -551,12 +558,14 @@ function viewDash(){
         <option value="att" ${dashSort==='att'?'selected':''}>נוכחות נמוכה קודם</option>
         <option value="abs" ${dashSort==='abs'?'selected':''}>הכי הרבה היעדרויות</option>
         <option value="late" ${dashSort==='late'?'selected':''}>הכי הרבה איחורים</option>
+        <option value="grade" ${dashSort==='grade'?'selected':''}>ציון נמוך קודם</option>
         <option value="name" ${dashSort==='name'?'selected':''}>לפי שם</option>
       </select>
     </div>
     <div id="dtbl">${dashTable()}</div></div>`;
   return h;
 }
+const gradeTxt = s => s.gn ? ` · ממוצע ציונים <b style="color:var(--ink)">${gStr(gAvg(s))}</b> (${s.tests} בחינות)` : '';
 function dashTable(){
   const keys = dashCourse === 'all' ? Object.keys(COURSES) : [dashCourse];
   const q = dashQ.trim().toLowerCase();
@@ -565,20 +574,21 @@ function dashTable(){
     att: (a, b) => (attPct(a) ?? 101) - (attPct(b) ?? 101) || b.a - a.a,
     abs: (a, b) => b.a - a.a || b.l - a.l,
     late: (a, b) => b.l - a.l || b.a - a.a,
+    grade: (a, b) => (gAvg(a) ?? 101) - (gAvg(b) ?? 101),
     name: (a, b) => a.name.localeCompare(b.name, 'he')
   };
   rows.sort(by[dashSort] || by.att);
   if(!rows.length) return `<div class="empty">${q ? 'לא נמצאו תלמידים' : 'אין תלמידים ברשימות'}</div>`;
   const showCourse = dashCourse === 'all';
-  return `<table class="stbl"><thead><tr><th>שם</th><th>נוכחות</th><th class="dh">איחורים</th><th class="dh">היעדרויות</th><th class="dh">מטלות</th></tr></thead><tbody>
+  return `<table class="stbl"><thead><tr><th>שם</th><th>נוכחות</th><th class="dh">איחורים</th><th class="dh">היעדרויות</th><th class="dh">מטלות</th><th class="dh">ממוצע</th></tr></thead><tbody>
     ${rows.map(r => {
       const v = attPct(r), lv = level(v), tk = r.n ? Math.round(r.task / r.n * 100) + '%' : '—';
       const flag = lv === 'bad' ? '<span class="flag bad">דורש תשומת לב</span>' : lv === 'warn' ? '<span class="flag warn">במעקב</span>' : '';
       return `<tr>
         <td class="nm2">${esc(r.name)} ${flag}${showCourse ? `<span class="cn">${esc(COURSES[r.k].name)}</span>` : ''}</td>
         <td class="m"><div class="meter"><div class="tr"><i style="width:${v ?? 0}%;background:var(--${lv || 'line'})"></i></div><b>${pctStr(v)}</b></div></td>
-        <td class="d">${r.l}</td><td class="d">${r.a}</td><td class="d">${tk}</td>
-        <td class="x"><span>איחורים ${r.l}</span><span>היעדרויות ${r.a}</span><span>מטלות ${tk}</span><span>${r.n} מפגשים</span></td>
+        <td class="d">${r.l}</td><td class="d">${r.a}</td><td class="d">${tk}</td><td class="d g" title="${r.gn} ציונים">${gStr(gAvg(r))}</td>
+        <td class="x"><span>איחורים ${r.l}</span><span>היעדרויות ${r.a}</span><span>מטלות ${tk}</span><span>ממוצע ציונים <b style="color:var(--ink)">${gStr(gAvg(r))}</b>${r.gn ? ' (' + r.gn + ')' : ''}</span><span>${r.n} מפגשים</span></td>
       </tr>`; }).join('')}
   </tbody></table>`;
 }

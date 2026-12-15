@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מערך שיעורים</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מערך שיעורים">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e1e6ed;--head:#1f4e79;--brand:#2e75b6;--ok:#1e8e3e;--warn:#c98a00;--bad:#d93025;--soft:#eaf1f9}
+@media (prefers-color-scheme:dark){:root{--bg:#11151b;--card:#1a2028;--ink:#e6eaf0;--muted:#98a3b3;--line:#2a323d;--head:#16324f;--brand:#6fa8dc;--soft:#1f2a37}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+header select{font:inherit;font-size:18px;font-weight:700;color:#fff;background:transparent;border:0;padding:0;width:auto;max-width:100%;-webkit-appearance:none;appearance:none;cursor:pointer}
+header select option{color:#000}
+header .sub{font-size:13px;opacity:.8}
+main{max-width:820px;margin:0 auto;padding:14px 16px}
+a{color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.prog>i{display:block;height:100%;background:var(--ok)}
+.muted{color:var(--muted);font-size:14px}
+.week{margin:18px 0 6px;font-weight:700;font-size:15px;color:var(--muted);display:flex;justify-content:space-between}
+.mcard{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.mcard.done{opacity:.7}
+.mcard.next{box-shadow:0 0 0 2px var(--brand)}
+.num{min-width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.body{flex:1;min-width:0}
+.meta{font-size:12.5px;color:var(--muted)}
+.ttl{font-weight:500;font-size:15.5px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.b{font-size:11.5px;background:var(--soft);color:var(--brand);padding:1px 8px;border-radius:20px}
+.chk{color:var(--ok);font-size:20px;font-weight:700}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13.5px}
+.btn.big{width:100%;padding:13px;font-size:17px;font-weight:500}
+.btn:disabled{opacity:.6}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.mhead h2{margin:4px 0 2px;font-size:20px}
+.chip{display:inline-block;font-size:12.5px;color:#fff;background:var(--c);padding:2px 10px;border-radius:20px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0}
+.tabs button{flex:1;font:inherit;border:0;background:none;color:var(--ink);padding:9px 4px;border-radius:9px;cursor:pointer;font-size:15px}
+.tabs button.on{background:var(--brand);color:#fff;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.nm{font-size:15.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-shrink:0}
+.seg button{font:inherit;font-size:13.5px;border:0;background:var(--card);color:var(--muted);padding:7px 10px;cursor:pointer}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button.on.p{background:var(--ok);color:#fff}
+.seg button.on.l{background:var(--warn);color:#fff}
+.seg button.on.a{background:var(--bad);color:#fff}
+/* טבלת נוכחות */
+.att{width:100%;border-collapse:collapse}
+.att th{font-size:13px;color:var(--muted);font-weight:500;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+.att td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.att td.n{font-size:15px;font-weight:500}
+.att td.t{text-align:center}
+.att input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok)}
+.att input.note{font-size:15px;padding:7px 8px}
+@media (max-width:640px){
+  .att thead{display:none}
+  .att tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .att td{border:0;padding:0}
+  .att td.n{grid-column:1/3}
+  .att td.t{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+  .att td.t::before{content:"מטלה"}
+  .att td.c{grid-column:1/3}
+}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=number]{width:84px;text-align:center}
+input[type=url]{direction:ltr;text-align:left}
+textarea{min-height:110px;resize:vertical}
+.vac{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.vac input{padding:7px;font-size:14px}
+@media (max-width:520px){.vac{grid-template-columns:1fr 1fr auto}.vac input.vn{grid-column:1/4}}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.stat{display:flex;gap:14px;font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.stat b{font-size:17px}
+.sent{font-size:13.5px;color:var(--ok);margin-top:8px;text-align:center}
+.sent.wait{color:var(--warn)}
+nav.nav{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.nav a{flex:1;text-align:center;padding:10px 0 12px;text-decoration:none;color:var(--muted);font-size:13px}
+nav.nav a span{display:block;font-size:20px;line-height:1.2}
+nav.nav a.on{color:var(--brand);font-weight:700}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <select id="course" onchange="switchCourse(this.value)" aria-label="מקצוע"></select>
+  <div class="sub" id="hSub"></div>
+</header>
+<main id="app"></main>
+<nav class="nav">
+  <a href="#" data-v=""><span>📅</span>מערך</a>
+  <a href="#students" data-v="students"><span>👥</span>תלמידים</a>
+  <a href="#settings" data-v="settings"><span>⚙️</span>הגדרות</a>
+</nav>
+<div id="toast"></div>
+<script>
+/* ===== תוכניות הלימודים ===== */
+const U = (name, color, topics) => ({name, color, topics});
+const COURSES = {
+  mech: {name:'פיזיקה – מכניקה', sub:'5 יח״ל · מקינמטיקה ועד הבגרות', units:[
+    U('קינמטיקה בממד אחד','#2e75b6',['מבוא: גדלים פיזיקליים, יחידות, מקום והעתק','מהירות ממוצעת ומהירות רגעית','תנועה קצובה – משוואות וגרפים','תאוצה ותנועה שוות תאוצה','משוואות התנועה שוות התאוצה – תרגול','גרפים: מקום, מהירות ותאוצה כפונקציה של הזמן','נפילה חופשית וזריקה אנכית','חזרה ובוחן – קינמטיקה בממד אחד']),
+    U('וקטורים ותנועה במישור','#0f9d8a',['וקטורים: חיבור, חיסור ופירוק לרכיבים','תנועה במישור – מקום, מהירות ותאוצה כווקטורים','תנועה יחסית','זריקה אופקית','זריקה משופעת','חזרה ובוחן – תנועה במישור']),
+    U('דינמיקה – חוקי ניוטון','#c0392b',['כוח, החוק הראשון של ניוטון ומערכות התמד','החוק השני של ניוטון','החוק השלישי של ניוטון ותרשים כוחות','כוח הכובד, כוח נורמלי ומשקל מדומה במעלית','חיכוך סטטי וחיכוך קינטי','מישור משופע','מערכות גופים מחוברים וחוטים','גלגלות','כוח אלסטי – חוק הוק','חזרה ובוחן – דינמיקה']),
+    U('תנועה מעגלית','#8e44ad',['תנועה מעגלית קצובה – מהירות זוויתית וזמן מחזור','תאוצה צנטריפטלית ושקול הכוחות למרכז','תנועה מעגלית אופקית – פניות, כביש משופע, מטוטלת חרוטית','תנועה מעגלית במישור אנכי','חזרה ובוחן – תנועה מעגלית']),
+    U('כבידה','#34495e',['חוק הכבידה העולמי של ניוטון','שדה הכבידה ותאוצת הנפילה בגבהים שונים','חוקי קפלר','לוויינים ותנועת כוכבי לכת','חזרה ובוחן – כבידה']),
+    U('עבודה ואנרגיה','#d4890a',['עבודה של כוח קבוע ושל כוח משתנה','אנרגיה קינטית ומשפט עבודה–אנרגיה','אנרגיה פוטנציאלית כובדית ואלסטית','שימור אנרגיה מכנית','כוחות לא משמרים והספק','אנרגיה בשדה כבידה ומהירות מילוט','חזרה ובוחן – עבודה ואנרגיה']),
+    U('תנע ומתקף','#16a085',['תנע ומתקף','שימור תנע','התנגשויות אלסטיות ופלסטיות','התנגשויות במישור והתפוצצויות','מרכז מסה','חזרה ובוחן – תנע ומתקף']),
+    U('תנועה הרמונית','#8a6d3b',['תנועה הרמונית פשוטה – מאפיינים ומשוואות','מערכת קפיץ–מסה','מטוטלת מתמטית','אנרגיה בתנועה הרמונית ובוחן']),
+    U('חזרה והכנה לבגרות','#5d6d7e',['חזרה כללית – קינמטיקה ודינמיקה','חזרה כללית – תנועה מעגלית וכבידה','חזרה כללית – אנרגיה, תנע ותנועה הרמונית','פתרון שאלון בגרות','בחינת מתכונת'])
+  ]},
+  elec: {name:'פיזיקה – חשמל', sub:'5 יח״ל · חשמל ומגנטיות', units:[
+    U('מטען וחוק קולון','#2e75b6',['מטען חשמלי, טעינה, מוליכים ומבודדים','חוק קולון','כוחות בין כמה מטענים – חיבור וקטורי','שיווי משקל של מטענים','חזרה ובוחן – חוק קולון']),
+    U('שדה חשמלי','#0f9d8a',['מושג השדה החשמלי','שדה של מטען נקודתי ועיקרון הסופרפוזיציה','קווי שדה','שדה של לוח טעון ושדה אחיד בין לוחות','תנועת מטען בשדה חשמלי אחיד','חזרה ובוחן – שדה חשמלי']),
+    U('פוטנציאל ואנרגיה חשמלית','#c0392b',['אנרגיה פוטנציאלית חשמלית','פוטנציאל חשמלי ומתח','פוטנציאל של מטען נקודתי','הקשר בין שדה למתח בשדה אחיד','שימור אנרגיה בתנועת מטען','מוליך כדורי טעון','חזרה ובוחן – פוטנציאל']),
+    U('קבלים','#8e44ad',['קבל לוחות','קיבול ואנרגיה האגורה בקבל','חיבור קבלים בטור ובמקביל','קבל עם חומר מבודד ותרגול']),
+    U('זרם ומעגלים חשמליים','#d4890a',['זרם חשמלי','התנגדות וחוק אוהם','תלות ההתנגדות באורך, בשטח החתך ובחומר','חיבור נגדים בטור ובמקביל','מקור מתח, כא״מ והתנגדות פנימית','הספק ואנרגיה במעגל','חוקי קירכהוף','מכשירי מדידה – אמפרמטר ומד מתח','מעגלים – תרגול שאלות בגרות','חזרה ובוחן – מעגלים חשמליים']),
+    U('שדה מגנטי','#16a085',['מגנטים ושדה מגנטי','שדה מגנטי של תיל ישר','שדה מגנטי של כריכה ושל סליל','כוח מגנטי על תיל נושא זרם','כוח בין תילים מקבילים','כוח לורנץ על מטען נע','תנועה מעגלית בשדה מגנטי וספקטרומטר מסות','בורר מהירויות – שדה חשמלי ומגנטי יחד','חזרה ובוחן – מגנטיות']),
+    U('השראה אלקטרומגנטית','#34495e',['שטף מגנטי','חוק פאראדיי','חוק לנץ','מוט נע בשדה מגנטי','כא״מ מושרה במעגלים – תרגול','גנרטור וזרם חילופין','שנאי','השראה – תרגול שאלות בגרות','חזרה ובוחן – השראה']),
+    U('חזרה והכנה לבגרות','#5d6d7e',['חזרה כללית – אלקטרוסטטיקה','חזרה כללית – קבלים ומעגלים','חזרה כללית – מגנטיות והשראה','פתרון שאלון בגרות','פתרון שאלון בגרות נוסף','בחינת מתכונת'])
+  ]},
+  cs: {name:'מדעי המחשב – 2 יח״ל נוספות', sub:'5 יח״ל · עיצוב תוכנה ומבני נתונים בג׳אווה', units:[
+    U('מחלקות ועצמים','#2e75b6',['חזרה: מחלקה, תכונות, בנאים ופעולות','מערך של עצמים','מחלקה מכילה ופעולות על אוסף','הורשה ופולימורפיזם – מבוא']),
+    U('רקורסיה','#0f9d8a',['רקורסיה – מבוא ומעקב','רקורסיה על מספרים','רקורסיה על מערכים ומחרוזות','רקורסיה – תרגול שאלות בגרות','חזרה ובוחן – רקורסיה']),
+    U('יעילות','#8a6d3b',['סדרי גודל וסימון O','ניתוח יעילות של לולאות ושל רקורסיה']),
+    U('שרשרת חוליות','#c0392b',['המחלקה Node<T>','בניית שרשרת ומעבר עליה','הכנסה ומחיקה של חוליות','פעולות על שרשראות – תרגול','שרשרת ממוינת ומיזוג שרשראות','שרשראות – שאלות בגרות','חזרה ובוחן – שרשרת חוליות']),
+    U('מחסנית ותור','#8e44ad',['מחסנית – ממשק ופעולות','מחסנית – פעולות עזר: העתקה, היפוך וספירה','מחסנית – שימושים: איזון סוגריים וביטויים','מחסנית – תרגול','תור – ממשק ופעולות','תור – פעולות עזר','מחסנית ותור – שאלות בגרות','חזרה ובוחן – מחסנית ותור']),
+    U('עצים בינאריים','#16a085',['המחלקה BinNode ומבנה העץ','סריקות: תחילית, תוכית וסופית','פעולות רקורסיביות על עץ','גובה, עלים ורמות','עצים – תרגול','עץ חיפוש בינארי – הכנסה וחיפוש','עץ חיפוש בינארי – יעילות ותרגול','עצים – שאלות בגרות','חזרה ובוחן – עצים']),
+    U('טיפוס נתונים מופשט','#d4890a',['מחלקה המממשת מבנה נתונים','בחירת מבנה נתונים מתאים','תרגול בגרות משולב – חלק א','תרגול בגרות משולב – חלק ב','תרגול בגרות משולב – חלק ג']),
+    U('התמחות: מודלים חישוביים','#34495e',['שפות פורמליות ומחרוזות','אוטומט סופי דטרמיניסטי','בניית אוטומטים סופיים','אוטומט לא דטרמיניסטי','פעולות על שפות ועל אוטומטים','אוטומט מחסנית','אוטומט מחסנית – תרגול','מכונת טיורינג','מכונת טיורינג – תרגול','מודלים חישוביים – שאלות בגרות','חזרה ובוחן – מודלים חישוביים']),
+    U('חזרה והכנה לבגרות','#5d6d7e',['חזרה כללית – רקורסיה ויעילות','חזרה כללית – מבני נתונים','חזרה כללית – מודלים חישוביים','פתרון שאלון בגרות','בחינת מתכונת'])
+  ]}
+};
+
+const DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const ATT = {p:'נוכח', l:'איחר', a:'נעדר'};
+const KEY = 'lesson-planner-v1';
+const DEFAULT_VAC = [
+  {name:'ראש השנה', from:'2026-09-11', to:'2026-09-13'},
+  {name:'יום כיפור', from:'2026-09-20', to:'2026-09-21'},
+  {name:'סוכות', from:'2026-09-25', to:'2026-10-04'},
+  {name:'חנוכה', from:'2026-12-06', to:'2026-12-11'},
+  {name:'פורים', from:'2027-03-23', to:'2027-03-24'},
+  {name:'פסח', from:'2027-04-13', to:'2027-04-29'}
+];
+
+/* ===== נתונים ===== */
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+let S = load() || {};
+S.course = COURSES[S.course] ? S.course : 'mech';
+S.settings = Object.assign({start:'2026-09-01', end:'2027-06-01', vac:DEFAULT_VAC}, S.settings || {});
+if(!S.settings.vac) S.settings.vac = DEFAULT_VAC;
+if(!Array.isArray(S.settings.dayNames) || S.settings.dayNames.length !== 7) S.settings.dayNames = DAYS.slice();
+S.courses = S.courses || {};
+S.queue = S.queue || [];
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('השמירה נכשלה'); } }
+function C(){
+  const c = S.courses[S.course] || (S.courses[S.course] = {});
+  c.students ||= []; c.meetings ||= {}; c.driveRoot ??= ''; c.scriptUrl ??= '';
+  c.topicOverrides ||= {};
+  if(!Array.isArray(c.days)) c.days = Array.isArray(S.settings.days) && S.course === 'mech' ? S.settings.days : [0,3];
+  return c;
+}
+function peek(n){ return C().meetings[n] || {}; }
+function M(n){
+  const ms = C().meetings;
+  if(!ms[n]) ms[n] = {done:false, att:{}, mat:'', notes:'', title:'', test:{name:'', url:'', scores:{}}};
+  return ms[n];
+}
+/* רשומת נוכחות של תלמיד: {s:'p'|'l'|'a', task:bool, note:''} */
+function rec(m, sid){
+  let r = m.att[sid];
+  if(typeof r === 'string') r = m.att[sid] = {s:r, task:false, note:''};
+  return r || null;
+}
+function recEdit(m, sid){ return rec(m, sid) || (m.att[sid] = {s:'p', task:false, note:''}); }
+
+function plan(){
+  const out = []; let n = 1;
+  const overrides = C().topicOverrides || {};
+  for(const u of COURSES[S.course].units) for(const t of u.topics){
+    const nNow = n++;
+    out.push({n:nNow, unit:u.name, color:u.color, title:overrides[nNow] || t});
+  }
+  return out;
+}
+
+/* ===== תאריכים: שני ימים בשבוע, מדלג על חופשות ===== */
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt = d => d.getDate() + '.' + (d.getMonth()+1);
+const dayName = d => 'יום ' + (S.settings.dayNames[d.getDay()] || DAYS[d.getDay()]);
+let _dates = null, _key = '';
+function slots(){
+  const days = C().days, st = S.settings;
+  const k = S.course + JSON.stringify([days, st.start, st.end, st.vac]);
+  if(k === _key) return _dates;
+  const out = [], need = plan().length;
+  const d = new Date(st.start + 'T12:00:00');
+  const end = new Date(st.end + 'T12:00:00');
+  for(let i = 0; i < 800 && out.length < need; i++){
+    const s = iso(d);
+    if(days.includes(d.getDay()) && !st.vac.some(v => v.from && v.to && s >= v.from && s <= v.to)) out.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  _key = k; _dates = out; _dates.end = end; return out;
+}
+function meetingDate(n){ return slots()[n-1] || null; }
+function weekStart(d){ const w = new Date(d); w.setDate(d.getDate() - d.getDay()); return iso(w); }
+
+/* ===== עזרים ===== */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('show'), 2400); }
+function dl(name, text, type){ const b = new Blob([text], {type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500); }
+const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const goodUrl = u => /^https?:\/\//i.test(u||'');
+const dstr = d => d ? fmt(d) : '—';
+
+/* ===== מסך ראשי ===== */
+function viewHome(){
+  const P = plan(), total = P.length, D = slots();
+  const done = P.filter(p => peek(p.n).done).length;
+  const today = iso(new Date());
+  const next = P.find(p => !peek(p.n).done && D[p.n-1] && iso(D[p.n-1]) >= today) || P.find(p => !peek(p.n).done);
+  const last = D[total-1];
+  const fits = D.length === total && last <= D.end;
+  const spare = fits ? Math.floor((D.end - last) / 864e5 / 7) : 0;
+  let h = `<div class="card"><div class="top"><b>התקדמות</b><span class="muted">${done} מתוך ${total} מפגשים</span></div>
+    <div class="prog"><i style="width:${Math.round(done/total*100)}%"></i></div>
+    <div class="muted">${fits ? `המפגש האחרון: ${dayName(last)} ${fmt(last)}.${last.getFullYear()} · ${spare} שבועות רזרבה עד ${fmt(D.end)}` : '<span style="color:var(--bad)">אין מספיק ימי לימוד עד סוף השנה. כדאי לבדוק את ההגדרות.</span>'}</div>
+    <div class="rowb" style="margin-top:10px">
+      ${next ? `<a class="btn pri" href="#m/${next.n}">למפגש הבא: ${next.n}</a>` : ''}
+      ${next ? `<button class="btn" onclick="document.getElementById('m${next.n}').scrollIntoView({behavior:'smooth',block:'center'})">קפוץ להיום</button>` : ''}
+    </div>
+    ${S.queue.length ? `<div class="sent wait">${S.queue.length} דפי נוכחות ממתינים לשליחה · <a href="#" onclick="flush(true);return false">שלח עכשיו</a></div>` : ''}</div>`;
+  let wk = '', wn = 0;
+  for(const p of P){
+    const d = D[p.n-1], ws = d ? weekStart(d) : 'x';
+    if(ws !== wk){ wk = ws; wn++; h += `<div class="week"><span>שבוע ${wn}</span><span>${d ? 'מ־' + fmt(new Date(ws + 'T12:00:00')) : ''}</span></div>`; }
+    h += card(p, next, d);
+  }
+  return h;
+}
+function card(p, next, d){
+  const m = peek(p.n);
+  const hasTest = m.test && (m.test.url || m.test.name);
+  return `<a id="m${p.n}" class="mcard ${m.done ? 'done' : ''} ${next && next.n === p.n ? 'next' : ''}" href="#m/${p.n}" style="--c:${p.color}">
+    <div class="num">${p.n}</div>
+    <div class="body"><div class="meta">${d ? dayName(d) + ' ' + fmt(d) : 'ללא תאריך'} · ${esc(p.unit)}</div>
+    <div class="ttl">${esc(m.title || p.title)}</div>
+    <div class="badges">${m.sentAt ? '<span class="b">נוכחות נשלחה ✓</span>' : Object.keys(m.att || {}).length ? '<span class="b">נוכחות – טיוטה</span>' : ''}${m.mat ? '<span class="b">חומרים ✓</span>' : ''}${hasTest ? '<span class="b">בחינה ✓</span>' : ''}</div></div>
+    ${m.done ? '<div class="chk">✓</div>' : ''}</a>`;
+}
+
+/* ===== מסך מפגש ===== */
+let tab = 'att';
+function viewMeeting(n){
+  const P = plan(), p = P[n-1];
+  if(!p) return '<div class="empty">המפגש לא נמצא. <a href="#">חזרה למערך</a></div>';
+  const m = M(n), d = meetingDate(n);
+  let h = `<div class="top"><a class="btn sm" href="#">→ למערך</a>
+    <div class="rowb">${n > 1 ? `<a class="btn sm" href="#m/${n-1}">הקודם</a>` : ''}${n < P.length ? `<a class="btn sm" href="#m/${n+1}">הבא</a>` : ''}</div></div>
+    <div class="card mhead" style="--c:${p.color}">
+      <span class="chip">${esc(p.unit)}</span>
+      <h2>מפגש ${n}: ${esc(m.title || p.title)}</h2>
+      <div class="muted">${d ? dayName(d) + ' ' + fmt(d) + '.' + d.getFullYear() : 'ללא תאריך'} · שעתיים</div>
+      <div class="rowb" style="margin-top:10px">
+        <button class="btn ${m.done ? 'okb' : ''}" onclick="toggleDone(${n})">${m.done ? '✓ המפגש התקיים' : 'סמן שהמפגש התקיים'}</button>
+        <button class="btn sm" onclick="editTitle(${n})">שנה נושא</button>
+      </div></div>
+    <div class="tabs">
+      <button class="${tab==='att'?'on':''}" onclick="setTab('att')">נוכחות</button>
+      <button class="${tab==='mat'?'on':''}" onclick="setTab('mat')">חומרי לימוד</button>
+      <button class="${tab==='test'?'on':''}" onclick="setTab('test')">בחינה</button>
+    </div>`;
+  h += tab === 'att' ? attView(n, m) : tab === 'mat' ? matView(n, m) : testView(n, m);
+  return h;
+}
+function attView(n, m){
+  const st = C().students;
+  if(!st.length) return `<div class="card empty">עדיין אין תלמידים ברשימה של המקצוע.<br><br><a class="btn pri" href="#students">הוספת תלמידים</a></div>`;
+  const c = {p:0, l:0, a:0}; let tasks = 0;
+  st.forEach(s => { const r = rec(m, s.id) || {s:'p'}; c[r.s]++; if(r.task) tasks++; });
+  const queued = S.queue.some(q => q.course === S.course && q.n === n);
+  return `<div class="card">
+    <div class="stat"><span>נוכחים <b style="color:var(--ok)">${c.p}</b></span><span>איחרו <b style="color:var(--warn)">${c.l}</b></span><span>נעדרו <b style="color:var(--bad)">${c.a}</b></span><span>ביצעו מטלה <b>${tasks}</b></span></div>
+    <table class="att">
+      <thead><tr><th>שם התלמיד</th><th>נוכחות</th><th style="text-align:center">ביצע מטלה</th><th>הערה</th></tr></thead>
+      <tbody>${st.map(s => { const r = rec(m, s.id) || {s:'p', task:false, note:''}; return `<tr>
+        <td class="n">${esc(s.name)}</td>
+        <td><div class="seg">${Object.entries(ATT).map(([k,t]) => `<button class="${r.s===k ? 'on '+k : ''}" onclick="setAtt(${n},'${s.id}','${k}')">${t}</button>`).join('')}</div></td>
+        <td class="t"><input type="checkbox" ${r.task ? 'checked' : ''} onchange="setTask(${n},'${s.id}',this.checked)" aria-label="ביצע מטלה"></td>
+        <td class="c"><input class="note" value="${esc(r.note)}" placeholder="הערה" oninput="setNote(${n},'${s.id}',this.value)"></td></tr>`; }).join('')}</tbody>
+    </table>
+    <div style="margin-top:14px"><button class="btn pri big" id="sendBtn" onclick="sendAtt(${n})">${m.sentAt ? 'שלח שוב (עדכון)' : 'שלח'}</button></div>
+    ${queued ? '<div class="sent wait">ממתין לשליחה – יישלח כשתהיה רשת</div>' : m.sentAt ? `<div class="sent">נשלח לגיליון ב־${new Date(m.sentAt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div>` : ''}
+    ${C().scriptUrl ? '' : '<div class="sent wait">עוד לא חובר גיליון למקצוע הזה. <a href="#settings">חיבור בהגדרות</a></div>'}
+  </div>`;
+}
+function matView(n, m){
+  const root = C().driveRoot;
+  return `<div class="card">
+    <label>קישור לתיקיית החומרים של המפגש בדרייב</label>
+    <input type="url" placeholder="https://drive.google.com/..." value="${esc(m.mat)}" oninput="setField(${n},'mat',this.value.trim())">
+    <div class="rowb" style="margin-top:10px">
+      <button class="btn pri" onclick="openUrl(M(${n}).mat)">פתח את חומרי המפגש</button>
+      ${goodUrl(root) ? `<a class="btn" href="${esc(root)}" target="_blank" rel="noopener">תיקיית המקצוע</a>` : ''}
+    </div>
+    <label>הערות למפגש (מה הספקתי, מה להשלים, שיעורי בית)</label>
+    <textarea oninput="setField(${n},'notes',this.value)">${esc(m.notes)}</textarea>
+  </div>`;
+}
+function testView(n, m){
+  const st = C().students, t = m.test;
+  return `<div class="card">
+    <label>שם הבחינה</label>
+    <input value="${esc(t.name)}" placeholder="לדוגמה: בוחן זריקה אופקית" oninput="setTest(${n},'name',this.value)">
+    <label>קישור לבחינה (קובץ בדרייב או טופס)</label>
+    <input type="url" value="${esc(t.url)}" placeholder="https://..." oninput="setTest(${n},'url',this.value.trim())">
+    <div class="rowb" style="margin-top:10px"><button class="btn pri" onclick="openUrl(M(${n}).test.url)">פתח את הבחינה</button></div>
+  </div>
+  <div class="card"><div class="top"><b>ציונים</b><span class="muted">ממוצע: <b id="avg">${avg(t.scores)}</b></span></div>
+    ${st.length ? st.map(s => `<div class="row"><span class="nm">${esc(s.name)}</span><input type="number" min="0" max="100" inputmode="numeric" value="${t.scores[s.id] ?? ''}" oninput="setScore(${n},'${s.id}',this.value)"></div>`).join('')
+      : `<div class="empty">אין תלמידים ברשימה. <a href="#students">הוספת תלמידים</a></div>`}
+  </div>`;
+}
+function avg(sc){ const v = Object.values(sc || {}).filter(x => x !== '' && !isNaN(x)).map(Number); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1) : '—'; }
+
+/* ===== פעולות במפגש ===== */
+function setTab(t){ tab = t; render(); }
+function openUrl(u){ if(goodUrl(u)) window.open(u, '_blank', 'noopener'); else toast('עוד לא הוזן קישור תקין'); }
+function setAtt(n, sid, k){ recEdit(M(n), sid).s = k; save(); render(); }
+function setTask(n, sid, v){ recEdit(M(n), sid).task = v; save(); }
+function setNote(n, sid, v){ recEdit(M(n), sid).note = v; save(); }
+function setField(n, k, v){ M(n)[k] = v; save(); }
+function setTest(n, k, v){ M(n).test[k] = v; save(); }
+function setScore(n, sid, v){ const sc = M(n).test.scores; if(v === '') delete sc[sid]; else sc[sid] = Math.max(0, Math.min(100, Number(v))); save(); document.getElementById('avg').textContent = avg(sc); }
+function toggleDone(n){ const m = M(n); m.done = !m.done; save(); render(); toast(m.done ? 'סומן שהמפגש התקיים' : 'הסימון בוטל'); }
+function editTitle(n){
+  const p = plan()[n-1], m = M(n);
+  const v = prompt('נושא המפגש (השאר ריק כדי לחזור לנושא המקורי):', m.title || p.title);
+  if(v === null) return; m.title = (v.trim() === p.title || !v.trim()) ? '' : v.trim(); save(); render();
+}
+
+/* ===== שליחה לגיליון ===== */
+function buildPayload(n){
+  const m = M(n), p = plan()[n-1], d = meetingDate(n);
+  return {
+    course: S.course, courseName: COURSES[S.course].name, n,
+    date: d ? iso(d) : '', topic: m.title || p.title, sentAt: new Date().toISOString(),
+    rows: C().students.map(s => { const r = rec(m, s.id) || {s:'p', task:false, note:''};
+      return {sid: s.id, name: s.name, status: ATT[r.s], task: r.task ? 'כן' : 'לא', note: r.note || ''}; })
+  };
+}
+async function post(url, data){
+  // Apps Script לא מחזיר הרשאות CORS, לכן שולחים בלי לקרוא את התשובה
+  await fetch(url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data)});
+}
+async function sendAtt(n){
+  const url = C().scriptUrl;
+  if(!goodUrl(url)){ toast('צריך קודם לחבר גיליון למקצוע בהגדרות'); location.hash = 'settings'; return; }
+  const m = M(n), C_ = C();
+  C_.students.forEach(s => recEdit(m, s.id));
+  const data = buildPayload(n);
+  const btn = document.getElementById('sendBtn'); if(btn){ btn.disabled = true; btn.textContent = 'שולח…'; }
+  try {
+    await post(url, data);
+    m.sentAt = data.sentAt; S.queue = S.queue.filter(q => !(q.course === S.course && q.n === n));
+    if(!m.done) m.done = true;
+    save(); render(); toast('הנוכחות נשלחה לגיליון');
+  } catch(e){
+    S.queue = S.queue.filter(q => !(q.course === S.course && q.n === n));
+    S.queue.push({course:S.course, n, url, data}); save(); render();
+    toast('אין רשת – הדף נשמר ויישלח אוטומטית');
+  }
+}
+let flushing = false;
+async function flush(loud){
+  if(flushing || !S.queue.length) return; flushing = true;
+  const left = [];
+  for(const q of S.queue){
+    try { await post(q.url, q.data); const mm = (S.courses[q.course]||{}).meetings?.[q.n]; if(mm) mm.sentAt = q.data.sentAt; }
+    catch(e){ left.push(q); }
+  }
+  const sent = S.queue.length - left.length; S.queue = left; save(); flushing = false; render();
+  if(sent) toast('נשלחו ' + sent + ' דפי נוכחות שהמתינו'); else if(loud) toast('עדיין אין רשת');
+}
+window.addEventListener('online', () => flush());
+
+/* ===== תלמידים ===== */
+function viewStudents(){
+  const st = C().students, P = plan();
+  const pct = sid => { let r = 0, ok = 0; P.forEach(p => { const m = peek(p.n); if(!m.sentAt) return; const x = (m.att || {})[sid]; const s = typeof x === 'string' ? x : x && x.s; if(s){ r++; if(s !== 'a') ok++; } }); return r ? Math.round(ok/r*100) + '%' : '—'; };
+  return `<div class="card"><b>הוספת תלמידים – ${esc(COURSES[S.course].name)}</b>
+    <label>שם אחד בכל שורה (אפשר להדביק רשימה שלמה)</label>
+    <textarea id="newSt" placeholder="ישראל ישראלי&#10;שרה כהן"></textarea>
+    <div class="rowb" style="margin-top:10px"><button class="btn pri" onclick="addStudents()">הוסף</button></div></div>
+  <div class="card"><div class="top"><b>רשימת הכיתה (${st.length})</b><span class="muted">אחוז נוכחות</span></div>
+    ${st.length ? st.map(s => `<div class="row"><span class="nm">${esc(s.name)}</span><div class="rowb"><span class="muted">${pct(s.id)}</span>
+      <button class="btn sm" onclick="renameSt('${s.id}')">שנה</button><button class="btn sm danger" onclick="delSt('${s.id}')">מחק</button></div></div>`).join('')
+      : '<div class="empty">הרשימה ריקה</div>'}
+  </div>`;
+}
+function addStudents(){
+  const names = document.getElementById('newSt').value.split('\n').map(x => x.trim()).filter(Boolean);
+  if(!names.length) return toast('לא הוזנו שמות');
+  names.forEach(name => C().students.push({id:uid(), name}));
+  save(); render(); toast('נוספו ' + names.length + ' תלמידים');
+}
+function renameSt(id){ const s = C().students.find(x => x.id === id); const v = prompt('שם התלמיד:', s.name); if(v && v.trim()){ s.name = v.trim(); save(); render(); } }
+function delSt(id){ const s = C().students.find(x => x.id === id); if(confirm('למחוק את ' + s.name + ' מהרשימה?')){ C().students = C().students.filter(x => x.id !== id); save(); render(); } }
+
+/* ===== הגדרות ===== */
+function viewSettings(){
+  const st = S.settings, c = C(), opt = sel => st.dayNames.slice(0,6).map((d,i) => `<option value="${i}" ${i===sel?'selected':''}>${esc(d)}</option>`).join('');
+  return `<div class="card"><b>${esc(COURSES[S.course].name)}</b>
+    <label>יום המפגש הראשון בשבוע</label><select onchange="setDay(0,this.value)">${opt(c.days[0])}</select>
+    <label>יום המפגש השני בשבוע</label><select onchange="setDay(1,this.value)">${opt(c.days[1])}</select>
+    <label>קישור לתיקיית המקצוע בדרייב</label>
+    <input type="url" value="${esc(c.driveRoot)}" placeholder="https://drive.google.com/..." oninput="C().driveRoot=this.value.trim();save()">
+    <label>כתובת התסריט של גיליון הנוכחות (מסתיימת ב־/exec)</label>
+    <input type="url" value="${esc(c.scriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="C().scriptUrl=this.value.trim();save()">
+    <p class="muted">איך מחברים: בקובץ ההוראות README, בסעיף "חיבור גיליון נוכחות".</p>
+    <div class="rowb"><button class="btn" onclick="testSheet()">בדיקת חיבור</button></div></div>
+  <div class="card"><b>שמות הימים</b>
+    <p class="muted">שמות מותאמים אישית להצגה במערך ובמפגשים.</p>
+    <div class="vac" style="grid-template-columns:repeat(2,1fr)">
+      ${st.dayNames.map((name,i) => `<div><label>${DAYS[i]}</label><input value="${esc(name)}" aria-label="שם יום ${i}" onchange="setDayName(${i},this.value)"></div>`).join('')}
+    </div></div>
+  <div class="card"><b>נושאי השיעורים – ${esc(COURSES[S.course].name)}</b>
+    <p class="muted">שינויים נשמרים רק למקצוע הנבחר. השאר את השדה ריק כדי לחזור לנושא המקורי.</p>
+    ${plan().map(p => `<div class="vac" style="grid-template-columns:55px 1fr"><b>${p.n}</b><input value="${esc(p.title)}" onchange="setTopicTitle(${p.n},this.value)" aria-label="נושא מפגש ${p.n}"></div>`).join('')}
+  </div>
+  <div class="card"><b>שנת הלימודים (לכל המקצועות)</b>
+    <div class="vac" style="grid-template-columns:1fr 1fr"><div><label>תחילה</label><input type="date" value="${st.start}" onchange="S.settings.start=this.value||'2026-09-01';save();render()"></div>
+    <div><label>סוף</label><input type="date" value="${st.end}" onchange="S.settings.end=this.value||'2027-06-01';save();render()"></div></div>
+    <label>חופשות (אין מפגשים בימים האלה) – כדאי לבדוק מול לוח החופשות של בית הספר</label>
+    ${st.vac.map((v,i) => `<div class="vac"><input class="vn" value="${esc(v.name)}" onchange="S.settings.vac[${i}].name=this.value;save()"><input type="date" value="${v.from}" onchange="S.settings.vac[${i}].from=this.value;save()"><input type="date" value="${v.to}" onchange="S.settings.vac[${i}].to=this.value;save()"><button class="btn sm danger" onclick="S.settings.vac.splice(${i},1);save();render()">✕</button></div>`).join('')}
+    <button class="btn sm" onclick="S.settings.vac.push({name:'חופשה',from:'',to:''});save();render()">+ חופשה</button></div>
+  <div class="card"><b>גיבוי וייצוא</b>
+    <p class="muted">רשימות התלמידים, הקישורים והציונים נשמרים במכשיר הזה. כדאי לגבות מדי פעם, ואפשר להעביר את הגיבוי למכשיר אחר.</p>
+    <div class="rowb">
+      <button class="btn pri" onclick="exportJson()">שמור גיבוי</button>
+      <button class="btn" onclick="document.getElementById('imp').click()">טען גיבוי</button>
+      <input id="imp" type="file" accept=".json,application/json" hidden onchange="importJson(this.files[0])">
+      <button class="btn" onclick="exportGrades()">ציונים לקובץ</button>
+    </div></div>
+  <div class="card"><button class="btn danger" onclick="resetAll()">מחק את כל הנתונים</button></div>`;
+}
+function setDay(k, v){
+  v = Number(v); const c = C();
+  if(v === c.days[1-k]){ toast('בחר שני ימים שונים'); return render(); }
+  c.days[k] = v; save(); render();
+}
+function setDayName(i, v){
+  S.settings.dayNames[i] = v.trim() || DAYS[i];
+  _key = '';
+  save();
+  render();
+}
+function setTopicTitle(n, v){
+  let original = '';
+  let index = 1;
+  for(const u of COURSES[S.course].units){
+    for(const t of u.topics){
+      if(index === n){ original = t; break; }
+      index++;
+    }
+    if(original) break;
+  }
+  const c = C();
+  const value = v.trim();
+  if(!value || value === original) delete c.topicOverrides[n];
+  else c.topicOverrides[n] = value;
+  const meeting = c.meetings[n];
+  if(meeting) meeting.title = '';
+  save();
+  render();
+}
+async function testSheet(){
+  const url = C().scriptUrl;
+  if(!goodUrl(url)) return toast('לא הוזנה כתובת');
+  try { await post(url, {ping:true, courseName: COURSES[S.course].name}); toast('נשלחה בדיקה – בגיליון אמורה להופיע לשונית "בדיקה"'); }
+  catch(e){ toast('השליחה נכשלה – בדוק את הכתובת ואת הרשת'); }
+}
+function exportJson(){ dl('גיבוי-מערך-' + iso(new Date()) + '.json', JSON.stringify(S, null, 1), 'application/json'); }
+function importJson(f){
+  if(!f) return; const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if(!d.courses || !d.settings) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); location.reload(); } catch(e){ toast('הקובץ אינו גיבוי תקין'); } };
+  r.readAsText(f);
+}
+function csvCell(v){ v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function exportGrades(){
+  const P = plan().filter(p => { const t = peek(p.n).test; return t && (t.name || Object.keys(t.scores || {}).length); });
+  const rows = [['שם', ...P.map(p => peek(p.n).test.name || 'בחינה – מפגש ' + p.n)]];
+  C().students.forEach(s => rows.push([s.name, ...P.map(p => peek(p.n).test.scores[s.id] ?? '')]));
+  dl('ציונים – ' + COURSES[S.course].name + '.csv', '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+}
+function resetAll(){ if(confirm('למחוק את כל הנתונים בכל המקצועות? לא ניתן לשחזר בלי גיבוי.')){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); } }
+
+/* ===== ניווט ===== */
+function switchCourse(k){ S.course = k; save(); location.hash = ''; render(); }
+function render(){
+  const [v, a] = location.hash.slice(1).split('/');
+  const sel = document.getElementById('course');
+  sel.innerHTML = Object.entries(COURSES).map(([k,c]) => `<option value="${k}" ${k===S.course?'selected':''}>${c.name} ▾</option>`).join('');
+  document.getElementById('hSub').textContent = COURSES[S.course].sub;
+  document.querySelectorAll('nav.nav a').forEach(x => x.classList.toggle('on', x.dataset.v === (v === 'm' ? '' : (v || ''))));
+  document.getElementById('app').innerHTML = v === 'm' ? viewMeeting(Number(a)) : v === 'students' ? viewStudents() : v === 'settings' ? viewSettings() : viewHome();
+}
+window.addEventListener('hashchange', () => { render(); scrollTo(0,0); });
+render();
+flush();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

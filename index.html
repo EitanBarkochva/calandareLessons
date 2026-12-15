@@ -738,7 +738,7 @@ function viewSettings(){
     <label>כתובת התסריט של גיליון הנוכחות (מסתיימת ב־/exec)</label>
     <input type="url" value="${esc(c.scriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="C().scriptUrl=this.value.trim();save()">
     <p class="muted">איך מחברים: בקובץ ההוראות README, בסעיף "חיבור גיליון נוכחות".</p>
-    <div class="rowb"><button class="btn" onclick="testSheet()">בדיקת חיבור</button></div></div>
+    <div class="rowb"><button class="btn" onclick="testSheet()">בדיקת חיבור</button><button class="btn" onclick="shareScriptUrl()">אותה כתובת לכל המקצועות</button></div></div>
   <div class="card"><b>שמות הימים</b>
     <p class="muted">שמות מותאמים אישית להצגה במערך ובמפגשים.</p>
     <div class="vac" style="grid-template-columns:repeat(2,1fr)">
@@ -794,10 +794,16 @@ function setTopicTitle(n, v){
   save();
   render();
 }
+function shareScriptUrl(){
+  const url = C().scriptUrl;
+  if(!goodUrl(url)) return toast('קודם מדביקים כתובת תקינה');
+  for(const k in COURSES){ (S.courses[k] ||= {}).scriptUrl = url; }
+  save(); toast('הכתובת נשמרה לכל ' + Object.keys(COURSES).length + ' המקצועות');
+}
 async function testSheet(){
   const url = C().scriptUrl;
   if(!goodUrl(url)) return toast('לא הוזנה כתובת');
-  try { await post(url, {ping:true, courseName: COURSES[S.course].name}); toast('נשלחה בדיקה – בגיליון אמורה להופיע לשונית "בדיקה"'); }
+  try { await post(url, {ping:true, course: S.course, courseName: COURSES[S.course].name}); toast('נשלחה בדיקה – בגיליון אמורה להופיע לשונית "בדיקה"'); }
   catch(e){ toast('השליחה נכשלה – בדוק את הכתובת ואת הרשת'); }
 }
 function exportJson(){ dl('גיבוי-מערך-' + iso(new Date()) + '.json', JSON.stringify(S, null, 1), 'application/json'); }

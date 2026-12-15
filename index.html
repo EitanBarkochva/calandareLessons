@@ -129,6 +129,53 @@ header,main{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(
   .seg button{min-height:40px}
   nav.nav a{padding:10px 0 14px}
 }
+/* ===== דשבורד נוכחות ===== */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{font:inherit;font-size:14px;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 14px;cursor:pointer;min-height:38px}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:13px;color:var(--muted)}
+.kpi .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:23px}}
+.stack{display:flex;gap:2px;height:14px;margin:8px 0 6px}
+.stack i{display:block;height:100%;min-width:3px}
+.stack i:first-child{border-start-start-radius:4px;border-end-start-radius:4px}
+.stack i:last-child{border-start-end-radius:4px;border-end-end-radius:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--dot);margin-inline-end:5px;vertical-align:-1px}
+.cs{padding:12px 0;border-bottom:1px solid var(--line)}
+.cs:last-child{border-bottom:0;padding-bottom:0}
+.cs:first-of-type{padding-top:4px}
+.dsearch{display:flex;gap:8px;margin:4px 0 8px}
+.dsearch select{width:auto;flex-shrink:0}
+.stbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.stbl th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stbl td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+.stbl tr:last-child td{border-bottom:0}
+.stbl td.nm2{font-weight:500}
+.stbl td.d,.stbl th.dh{text-align:center;width:78px}
+.stbl .cn{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.meter{display:flex;align-items:center;gap:8px;min-width:120px}
+.meter .tr{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter .tr i{display:block;height:100%;border-radius:4px}
+.meter b{min-width:40px;text-align:end;font-weight:500}
+.flag{font-size:12px;padding:1px 7px;border-radius:20px;white-space:nowrap}
+.flag.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.flag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+@media (max-width:640px){
+  .stbl thead{display:none}
+  .stbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stbl tr:last-child{border-bottom:0}
+  .stbl td{border:0;padding:0}
+  .stbl td.m{grid-column:1/3}
+  .stbl td.x{grid-column:1/3;font-size:13px;color:var(--muted)}
+  .stbl td.x span+span::before{content:" · "}
+}
+@media (min-width:641px){.stbl td.x{display:none}}
+@media (max-width:640px){.stbl td.d{display:none}}
 </style>
 </head>
 <body>
@@ -140,6 +187,7 @@ header,main{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(
 <nav class="nav">
   <a href="#" data-v=""><span>📅</span>מערך</a>
   <a href="#students" data-v="students"><span>👥</span>תלמידים</a>
+  <a href="#dash" data-v="dash"><span>📊</span>נוכחות</a>
   <a href="#settings" data-v="settings"><span>⚙️</span>הגדרות</a>
 </nav>
 <div id="toast"></div>
@@ -435,10 +483,113 @@ async function flush(loud){
 }
 window.addEventListener('online', () => flush());
 
+/* ===== סטטיסטיקת נוכחות =====
+   נספרים מפגשים שסומנו שהתקיימו או שהנוכחות שלהם נשלחה, ושיש בהם רישום נוכחות.
+   תלמיד בלי רישום במפגש שנשלח – לא היה אז ברשימה, ולכן לא נספר. במפגש שלא נשלח ברירת המחדל היא "נוכח", כמו במסך הנוכחות. */
+function attStats(k){
+  const c = S.courses[k] || {}, students = c.students || [], meetings = c.meetings || {};
+  const total = COURSES[k].units.reduce((a, u) => a + u.topics.length, 0);
+  const counted = Object.values(meetings).filter(m => (m.sentAt || m.done) && m.att && Object.keys(m.att).length);
+  const rows = students.map(s => {
+    const r = {id:s.id, name:s.name, k, p:0, l:0, a:0, task:0, n:0};
+    counted.forEach(m => {
+      const x = m.att[s.id];
+      if(!x && m.sentAt) return;
+      const st = !x ? 'p' : typeof x === 'string' ? x : x.s;
+      if(!ATT[st]) return;
+      r[st]++; r.n++; if(x && x.task) r.task++;
+    });
+    return r;
+  });
+  const sum = f => rows.reduce((a, r) => a + r[f], 0);
+  return {k, rows, meetings:counted.length, total, p:sum('p'), l:sum('l'), a:sum('a'), task:sum('task'), n:sum('n')};
+}
+const attPct = r => r.n ? Math.round((r.p + r.l) / r.n * 100) : null;
+const pctStr = v => v === null ? '—' : v + '%';
+const level = v => v === null ? '' : v < 80 ? 'bad' : v < 90 ? 'warn' : 'ok';
+
+/* ===== דשבורד נוכחות ===== */
+let dashCourse = 'all', dashSort = 'att', dashQ = '';
+function viewDash(){
+  const keys = Object.keys(COURSES);
+  if(dashCourse !== 'all' && !COURSES[dashCourse]) dashCourse = 'all';
+  const all = keys.map(attStats), sel = dashCourse === 'all' ? all : all.filter(s => s.k === dashCourse);
+  const T = {p:0, l:0, a:0, task:0, n:0, meetings:0};
+  sel.forEach(s => { for(const f in T) T[f] += s[f]; });
+  const tot = attPct(T);
+  let h = `<div class="chips" role="tablist">
+    <button class="${dashCourse==='all'?'on':''}" onclick="setDash('all')">כל המקצועות</button>
+    ${keys.map(k => `<button class="${dashCourse===k?'on':''}" onclick="setDash('${k}')">${esc(COURSES[k].name)}</button>`).join('')}
+  </div>`;
+  if(!T.n){
+    return h + `<div class="card empty">עדיין לא נרשמה נוכחות${dashCourse==='all' ? '' : ' במקצוע הזה'}.<br><br>
+      <span class="muted">הנוכחות נספרת ממפגשים שסומנו "המפגש התקיים" או שהנוכחות שלהם נשלחה.</span></div>`;
+  }
+  h += `<div class="kpis">
+    <div class="kpi"><div class="k">נוכחות</div><div class="v">${pctStr(tot)}</div><div class="s">${T.meetings} מפגשים</div></div>
+    <div class="kpi"><div class="k">איחורים</div><div class="v">${T.l}</div><div class="s">${Math.round(T.l / T.n * 100)}% מהרישומים</div></div>
+    <div class="kpi"><div class="k">היעדרויות</div><div class="v">${T.a}</div><div class="s">${Math.round(T.a / T.n * 100)}% מהרישומים</div></div>
+    <div class="kpi"><div class="k">ביצוע מטלות</div><div class="v">${pctStr(Math.round(T.task / T.n * 100))}</div><div class="s">${T.task} מתוך ${T.n}</div></div>
+  </div>`;
+  h += `<div class="card"><b>${dashCourse === 'all' ? 'לפי מקצוע' : 'פילוח נוכחות'}</b>`;
+  sel.forEach(s => {
+    const v = attPct(s);
+    h += `<div class="cs"><div class="top" style="margin:0"><span>${esc(COURSES[s.k].name)}</span><b>${pctStr(v)}</b></div>`;
+    if(s.n){
+      const seg = (f, col) => s[f] ? `<i style="flex:${s[f]};background:${col}" title="${ATT[f]}: ${s[f]} (${Math.round(s[f]/s.n*100)}%)"></i>` : '';
+      h += `<div class="stack" role="img" aria-label="נוכח ${s.p}, איחר ${s.l}, נעדר ${s.a}">${seg('p','var(--ok)')}${seg('l','var(--warn)')}${seg('a','var(--bad)')}</div>
+        <div class="legend"><span style="--dot:var(--ok)">נוכח ${s.p}</span><span style="--dot:var(--warn)">איחר ${s.l}</span><span style="--dot:var(--bad)">נעדר ${s.a}</span><span>· ${s.meetings} מתוך ${s.total} מפגשים · ${s.rows.length} תלמידים</span></div>`;
+    } else h += `<div class="muted">עדיין לא נרשמה נוכחות · ${s.rows.length} תלמידים</div>`;
+    h += `</div>`;
+  });
+  h += `</div>`;
+  const risk = sel.flatMap(s => s.rows).filter(r => r.n && attPct(r) < 80).length;
+  h += `<div class="card"><div class="top" style="margin-bottom:4px"><b>תלמידים</b>${risk ? `<span class="flag bad">${risk} מתחת ל־80% נוכחות</span>` : ''}</div>
+    <div class="dsearch">
+      <input type="search" placeholder="חיפוש תלמיד" value="${esc(dashQ)}" oninput="dashQ=this.value;drawDashTable()" aria-label="חיפוש תלמיד">
+      <select onchange="dashSort=this.value;drawDashTable()" aria-label="מיון">
+        <option value="att" ${dashSort==='att'?'selected':''}>נוכחות נמוכה קודם</option>
+        <option value="abs" ${dashSort==='abs'?'selected':''}>הכי הרבה היעדרויות</option>
+        <option value="late" ${dashSort==='late'?'selected':''}>הכי הרבה איחורים</option>
+        <option value="name" ${dashSort==='name'?'selected':''}>לפי שם</option>
+      </select>
+    </div>
+    <div id="dtbl">${dashTable()}</div></div>`;
+  return h;
+}
+function dashTable(){
+  const keys = dashCourse === 'all' ? Object.keys(COURSES) : [dashCourse];
+  const q = dashQ.trim().toLowerCase();
+  let rows = keys.flatMap(k => attStats(k).rows).filter(r => !q || r.name.toLowerCase().includes(q));
+  const by = {
+    att: (a, b) => (attPct(a) ?? 101) - (attPct(b) ?? 101) || b.a - a.a,
+    abs: (a, b) => b.a - a.a || b.l - a.l,
+    late: (a, b) => b.l - a.l || b.a - a.a,
+    name: (a, b) => a.name.localeCompare(b.name, 'he')
+  };
+  rows.sort(by[dashSort] || by.att);
+  if(!rows.length) return `<div class="empty">${q ? 'לא נמצאו תלמידים' : 'אין תלמידים ברשימות'}</div>`;
+  const showCourse = dashCourse === 'all';
+  return `<table class="stbl"><thead><tr><th>שם</th><th>נוכחות</th><th class="dh">איחורים</th><th class="dh">היעדרויות</th><th class="dh">מטלות</th></tr></thead><tbody>
+    ${rows.map(r => {
+      const v = attPct(r), lv = level(v), tk = r.n ? Math.round(r.task / r.n * 100) + '%' : '—';
+      const flag = lv === 'bad' ? '<span class="flag bad">דורש תשומת לב</span>' : lv === 'warn' ? '<span class="flag warn">במעקב</span>' : '';
+      return `<tr>
+        <td class="nm2">${esc(r.name)} ${flag}${showCourse ? `<span class="cn">${esc(COURSES[r.k].name)}</span>` : ''}</td>
+        <td class="m"><div class="meter"><div class="tr"><i style="width:${v ?? 0}%;background:var(--${lv || 'line'})"></i></div><b>${pctStr(v)}</b></div></td>
+        <td class="d">${r.l}</td><td class="d">${r.a}</td><td class="d">${tk}</td>
+        <td class="x"><span>איחורים ${r.l}</span><span>היעדרויות ${r.a}</span><span>מטלות ${tk}</span><span>${r.n} מפגשים</span></td>
+      </tr>`; }).join('')}
+  </tbody></table>`;
+}
+function setDash(k){ dashCourse = k; render(); }
+function drawDashTable(){ const el = document.getElementById('dtbl'); if(el) el.innerHTML = dashTable(); }
+
 /* ===== תלמידים ===== */
 function viewStudents(){
-  const st = C().students, P = plan();
-  const pct = sid => { let r = 0, ok = 0; P.forEach(p => { const m = peek(p.n); if(!m.sentAt) return; const x = (m.att || {})[sid]; const s = typeof x === 'string' ? x : x && x.s; if(s){ r++; if(s !== 'a') ok++; } }); return r ? Math.round(ok/r*100) + '%' : '—'; };
+  const st = C().students;
+  const stats = Object.fromEntries(attStats(S.course).rows.map(r => [r.id, r]));
+  const pct = sid => pctStr(stats[sid] ? attPct(stats[sid]) : null);
   return `<div class="card"><b>הוספת תלמידים – ${esc(COURSES[S.course].name)}</b>
     <label>שם אחד בכל שורה (אפשר להדביק רשימה שלמה)</label>
     <textarea id="newSt" placeholder="ישראל ישראלי&#10;שרה כהן"></textarea>
@@ -554,7 +705,7 @@ function render(){
   sel.innerHTML = Object.entries(COURSES).map(([k,c]) => `<option value="${k}" ${k===S.course?'selected':''}>${c.name} ▾</option>`).join('');
   document.getElementById('hSub').textContent = COURSES[S.course].sub;
   document.querySelectorAll('nav.nav a').forEach(x => x.classList.toggle('on', x.dataset.v === (v === 'm' ? '' : (v || ''))));
-  document.getElementById('app').innerHTML = v === 'm' ? viewMeeting(Number(a)) : v === 'students' ? viewStudents() : v === 'settings' ? viewSettings() : viewHome();
+  document.getElementById('app').innerHTML = v === 'm' ? viewMeeting(Number(a)) : v === 'students' ? viewStudents() : v === 'settings' ? viewSettings() : v === 'dash' ? viewDash() : viewHome();
 }
 window.addEventListener('hashchange', () => { render(); scrollTo(0,0); });
 render();

@@ -1,4 +1,4 @@
-const CACHE = 'lesson-planner-v3';
+const CACHE = 'lesson-planner-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -97,6 +97,38 @@ nav.nav a span{display:block;font-size:20px;line-height:1.2}
 nav.nav a.on{color:var(--brand);font-weight:700}
 #toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+/* ===== התאמה לסמארטפון ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+a,button,select,input,label{touch-action:manipulation}
+input,select,textarea{min-width:0;max-width:100%}
+input[type=date]{min-height:40px}
+header,main{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px, env(safe-area-inset-right))}
+.mcard{scroll-margin-top:80px}
+@media (max-width:640px){
+  main{padding-top:10px}
+  .card{padding:12px;border-radius:12px}
+  /* שדות בגודל 16px כדי שהאייפון לא יגדיל את המסך כשנוגעים בשדה */
+  input,select,textarea,.vac input,.att input.note{font-size:16px}
+  .mhead h2{font-size:18px}
+  .ttl{font-size:15px}
+  .tabs button{font-size:14.5px;padding:10px 2px}
+  .att .seg{display:flex;width:100%}
+  .att .seg button{flex:1;padding:10px 4px;font-size:14.5px}
+  .att td.t input[type=checkbox]{width:28px;height:28px}
+  .rowb .btn{flex:1 1 auto;text-align:center}
+  .top .rowb .btn,.row .rowb .btn{flex:0 0 auto}
+  .row{flex-wrap:wrap}
+  .vac input[type=date]{padding:7px 4px;letter-spacing:-.2px}
+  .row .nm{flex:1 1 140px}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse){
+  .btn{min-height:42px}
+  .btn.sm{min-height:38px;padding:8px 12px}
+  .seg button{min-height:40px}
+  nav.nav a{padding:10px 0 14px}
+}
 </style>
 </head>
 <body>
